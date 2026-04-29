@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>탄소중립 분리수거 챌린지</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+    background: linear-gradient(135deg, #a8e6cf 0%, #7fcdcd 50%, #6cbf84 100%);
+    min-height: 100vh;
+    padding: 16px;
+    color: #1f2937;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    padding: 24px;
+    position: relative;
+  }
+  .sound-toggle {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: #f3f4f6;
+    border: 2px solid #d1d5db;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sound-toggle:hover { background: #e5e7eb; transform: scale(1.05); }
+  h1 {
+    text-align: center;
+    color: #047857;
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .start-screen, .result-screen {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .start-screen .emoji-large {
+    font-size: 80px;
+    margin-bottom: 16px;
+  }
+  .start-screen p {
+    font-size: 16px;
+    color: #4b5563;
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+  .features {
+    background: #f0fdf4;
+    border: 2px solid #86efac;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 20px auto;
+    max-width: 500px;
+    text-align: left;
+  }
+  .features h3 { color: #047857; margin-bottom: 8px; font-size: 16px; }
+  .features ul { list-style: none; padding-left: 0; }
+  .features li { padding: 4px 0; font-size: 14px; color: #374151; }
+  .btn-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    padding: 16px 40px;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(16,185,129,0.4);
+    transition: all 0.2s;
+    margin-top: 12px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16,185,129,0.5); }
+
+  .game-screen { display: none; }
+  .stats-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f9fafb;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stat { font-size: 14px; color: #4b5563; font-weight: 600; }
+  .stat strong { color: #047857; font-size: 16px; }
+
+  .timer-section { margin-bottom: 16px; }
+  .timer-display {
+    text-align: center;
+    font-size: 36px;
+    font-weight: 800;
+    color: #059669;
+    margin-bottom: 8px;
+    transition: color 0.3s;
+  }
+  .timer-display.warning {
+    color: #dc2626;
+    animation: pulse 0.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .timer-bar-bg {
+    width: 100%;
+    height: 12px;
+    background: #e5e7eb;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .timer-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #059669);
+    border-radius: 6px;
+    transition: width 1s linear, background 0.3s;
+  }
+  .timer-bar.warning {
+    background: linear-gradient(90deg, #ef4444, #dc2626);
+  }
+
+  .question-card {
+    background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+    border: 3px solid #6ee7b7;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .item-emoji {
+    font-size: 64px;
+    margin-bottom: 12px;
+  }
+  .item-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: #065f46;
+    margin-bottom: 8px;
+  }
+  .item-hint {
+    font-size: 14px;
+    color: #047857;
+    font-style: italic;
+  }
+
+  .bins-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 600px) {
+    .bins-grid { grid-template-columns: repeat(2, 1fr); }
+    .item-emoji { font-size: 52px; }
+    .item-name { font-size: 20px; }
+    h1 { font-size: 22px; }
+  }
+  .bin-btn {
+    background: white;
+    border: 3px solid #d1d5db;
+    border-radius: 12px;
+    padding: 14px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .bin-btn:hover:not(:disabled) {
+    border-color: #10b981;
+    background: #f0fdf4;
+    transform: translateY(-2px);
+  }
+  .bin-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+  .bin-btn.correct {
+    border-color: #10b981;
+    background: #d1fae5;
+    animation: correctFlash 0.5s ease;
+  }
+  .bin-btn.wrong {
+    border-color: #ef4444;
+    background: #fee2e2;
+    animation: wrongShake 0.5s ease;
+  }
+  @keyframes correctFlash {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  @keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+  .bin-emoji { font-size: 32px; display: block; margin-bottom: 4px; }
+  .bin-label { font-size: 13px; font-weight: 600; color: #374151; }
+
+  .feedback {
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .feedback.show { display: block; animation: slideIn 0.3s ease; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .feedback.correct {
+    background: #d1fae5;
+    border: 2px solid #10b981;
+    color: #065f46;
+  }
+  .feedback.wrong {
+    background: #fee2e2;
+    border: 2px solid #ef4444;
+    color: #991b1b;
+  }
+  .feedback.timeout {
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    color: #92400e;
+  }
+  .feedback-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .feedback-text { font-size: 14px; margin-bottom: 8px; line-height: 1.5; }
+  .feedback-tip {
+    background: rgba(255,255,255,0.6);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .next-btn {
+    width: 100%;
+    background: #047857;
+    color: white;
+    border: none;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .next-btn:hover { background: #065f46; }
+
+  .result-screen { display: none; }
+  .result-emoji { font-size: 80px; margin-bottom: 12px; }
+  .result-grade {
+    font-size: 32px;
+    font-weight: 800;
+    color: #047857;
+    margin-bottom: 8px;
+  }
+  .result-score {
+    font-size: 48px;
+    font-weight: 800;
+    color: #059669;
+    margin-bottom: 16px;
+  }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px auto;
+    max-width: 500px;
+  }
+  .result-stat-box {
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 16px 8px;
+  }
+  .result-stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .result-stat-num.green { color: #10b981; }
+  .result-stat-num.red { color: #ef4444; }
+  .result-stat-num.orange { color: #f59e0b; }
+  .result-stat-label { font-size: 13px; color: #6b7280; }
+  .result-message {
+    background: #f0fdf4;
+    border: 2px solid #86efac;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px auto;
+    max-width: 500px;
+    color: #065f46;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <button class="sound-toggle" id="soundToggle" title="효과음 켜기/끄기">🔊</button>
+  <h1>🌱 탄소중립 분리수거 챌린지</h1>
+  <p class="subtitle">중3 수준 · 30초 타이머 · 매번 새로운 순서!</p>
+
+  <!-- 시작 화면 -->
+  <div class="start-screen" id="startScreen">
+    <div class="emoji-large">♻️</div>
+    <p><strong>분리수거의 달인이 되어보자!</strong></p>
+    <p>15개 품목을 알맞은 분리배출함에 넣어주세요.</p>
+    <div class="features">
+      <h3>🎮 게임 규칙</h3>
+      <ul>
+        <li>⏱️ 한 문제당 <strong>30초 제한</strong></li>
+        <li>⚡ 빨리 맞출수록 <strong>보너스 점수</strong></li>
+        <li>🔀 문제 순서와 수거함 위치 <strong>매번 셔플</strong></li>
+        <li>🔊 정답·오답 효과음으로 <strong>실감나는 플레이</strong></li>
+        <li>🏆 만점 600점에 도전!</li>
+      </ul>
+    </div>
+    <button class="btn-primary" id="startBtn">🚀 게임 시작!</button>
+  </div>
+
+  <!-- 게임 화면 -->
+  <div class="game-screen" id="gameScreen">
+    <div class="stats-bar">
+      <div class="stat">📋 문제 <strong id="qNum">1</strong> / <span id="qTotal">15</span></div>
+      <div class="stat">✅ 정답 <strong id="correctCount">0</strong></div>
+      <div class="stat">⭐ 점수 <strong id="score">0</strong></div>
+    </div>
+
+    <div class="timer-section">
+      <div class="timer-display" id="timerDisplay">30</div>
+      <div class="timer-bar-bg">
+        <div class="timer-bar" id="timerBar" style="width:100%"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="item-emoji" id="itemEmoji">🥤</div>
+      <div class="item-name" id="itemName">품목명</div>
+      <div class="item-hint" id="itemHint">힌트</div>
+    </div>
+
+    <div class="bins-grid" id="binsGrid"></div>
+
+    <div class="feedback" id="feedback">
+      <div class="feedback-title" id="feedbackTitle"></div>
+      <div class="feedback-text" id="feedbackText"></div>
+      <div class="feedback-tip" id="feedbackTip"></div>
+      <button class="next-btn" id="nextBtn">다음 문제 →</button>
+    </div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div class="result-screen" id="resultScreen">
+    <div class="result-emoji" id="resultEmoji">🏆</div>
+    <div class="result-grade" id="resultGrade">분리수거 마스터!</div>
+    <div class="result-score" id="resultScore">0점</div>
+
+    <div class="result-stats">
+      <div class="result-stat-box">
+        <div class="result-stat-num green" id="finalCorrect">0</div>
+        <div class="result-stat-label">✅ 정답</div>
+      </div>
+      <div class="result-stat-box">
+        <div class="result-stat-num red" id="finalWrong">0</div>
+        <div class="result-stat-label">❌ 오답</div>
+      </div>
+      <div class="result-stat-box">
+        <div class="result-stat-num orange" id="finalTimeout">0</div>
+        <div class="result-stat-label">⏰ 시간초과</div>
+      </div>
+    </div>
+
+    <div class="result-message" id="resultMessage"></div>
+    <button class="btn-primary" id="restartBtn">🔄 다시 도전!</button>
+  </div>
+</div>
+
+<script>
+// ===== 분리배출함 정보 =====
+const BINS = {
+  general:  { emoji: '🗑️', label: '일반쓰레기' },
+  paper:    { emoji: '📄', label: '종이류' },
+  plastic:  { emoji: '🧴', label: '플라스틱' },
+  can:      { emoji: '🥫', label: '캔·고철' },
+  glass:    { emoji: '🍾', label: '유리병' },
+  vinyl:    { emoji: '🛍️', label: '비닐류' },
+  food:     { emoji: '🍎', label: '음식물' },
+  battery:  { emoji: '🔋', label: '전용수거함' }
+};
+
+// ===== 문제 데이터 (15문제) =====
+const QUESTIONS = [
+  { emoji:'🧾', name:'영수증', hint:'마트에서 받는 그것!', answer:'general',
+    tip:'영수증은 감열지(특수 코팅 종이)로 비스페놀A 같은 화학물질이 코팅되어 있어 종이류로 재활용할 수 없어요. 일반쓰레기로 버려야 합니다.' },
+  { emoji:'🍕', name:'기름 묻은 피자박스', hint:'금요일 밤의 추억...', answer:'general',
+    tip:'음식물·기름이 묻은 종이는 재활용 공정에서 오염을 일으켜요. 깨끗한 부분만 잘라내 종이류, 오염된 부분은 일반쓰레기로!' },
+  { emoji:'🪞', name:'깨진 거울', hint:'유리처럼 보이지만...', answer:'general',
+    tip:'거울은 코팅된 특수 유리라 일반 유리병과 함께 재활용할 수 없어요. 신문지에 싸서 일반쓰레기로 배출하세요.' },
+  { emoji:'🍗', name:'닭뼈·생선뼈', hint:'먹고 남은 뼈', answer:'general',
+    tip:'단단한 뼈는 음식물 처리시설에서 분쇄가 어려워 음식물쓰레기가 아닌 일반쓰레기로 배출해야 해요.' },
+  { emoji:'🪥', name:'다 쓴 칫솔', hint:'3개월에 한 번 교체!', answer:'general',
+    tip:'칫솔은 플라스틱 손잡이 + 나일론 솔모 등 복합재질이라 분리가 어려워 일반쓰레기로 배출합니다.' },
+  { emoji:'🔋', name:'다 쓴 건전지', hint:'리모컨에 들어있던...', answer:'battery',
+    tip:'건전지는 중금속이 포함되어 있어 토양·수질 오염을 일으켜요. 주민센터·학교의 전용수거함에 꼭 분리배출하세요!' },
+  { emoji:'🍌', name:'바나나 껍질', hint:'노란 그것의 껍질', answer:'food',
+    tip:'바나나 껍질은 가축 사료나 퇴비로 재활용 가능한 음식물쓰레기예요. 단, 양파 껍질·마늘 껍질은 일반쓰레기!' },
+  { emoji:'🥤', name:'페트병 (물병)', hint:'라벨을 떼고...', answer:'plastic',
+    tip:'페트병은 ① 내용물 비우고 ② 물로 헹구고 ③ 라벨 제거하고 ④ 찌그러뜨려 뚜껑 닫아 배출! 4단계를 꼭 기억하세요.' },
+  { emoji:'🥫', name:'음료수 캔', hint:'사이다·콜라가 담겼던', answer:'can',
+    tip:'알루미늄 캔은 100% 무한 재활용이 가능한 우수 자원! 내용물을 비우고 가능하면 찌그러뜨려 부피를 줄여 배출하세요.' },
+  { emoji:'📰', name:'신문지', hint:'아침마다 배달되던 그것', answer:'paper',
+    tip:'신문지는 끈으로 묶거나 종이박스에 모아 배출! 비에 젖으면 재활용 가치가 떨어지니 비 오는 날은 피해주세요.' },
+  { emoji:'🍶', name:'유리 잼병', hint:'딸기잼이 들어있던', answer:'glass',
+    tip:'유리병은 깨끗이 헹구고 뚜껑(금속·플라스틱)은 분리해서 각각 배출! 깨진 유리는 일반쓰레기예요.' },
+  { emoji:'🛍️', name:'과자 봉지', hint:'바삭바삭 간식의 흔적', answer:'vinyl',
+    tip:'과자봉지·라면봉지·뽁뽁이 등은 모두 비닐류! 이물질을 털어내고 모아서 비닐류로 배출하세요.' },
+  { emoji:'📦', name:'택배 종이박스', hint:'온라인 쇼핑의 친구', answer:'paper',
+    tip:'택배 박스는 ① 송장(개인정보) 제거 ② 테이프·스티커 제거 ③ 납작하게 접어서 배출! 개인정보 보호도 잊지 마세요.' },
+  { emoji:'🍳', name:'사용한 식용유', hint:'튀김 요리 후 남은...', answer:'battery',
+    tip:'폐식용유는 하수구로 버리면 환경오염! 주민센터·아파트의 폐식용유 전용수거함에 따로 배출해야 해요.(전용수거함)' },
+  { emoji:'🥛', name:'우유팩', hint:'아침 식탁의 단골', answer:'paper',
+    tip:'우유팩은 일반 종이와 다른 고급 펄프! 헹궈서 말린 후 가능하면 우유팩 전용수거함에, 없으면 종이류로 배출하세요.' }
+];
+
+// ===== 효과음 시스템 (Web Audio API) =====
+let audioCtx = null;
+let soundOn = true;
+
+function initAudio() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch(e) { console.log('Audio not supported'); }
+  }
+}
+
+function playTone(freq, duration, type='sine', volume=0.3) {
+  if (!soundOn || !audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+function soundCorrect() {
+  playTone(523, 0.1, 'sine', 0.3);
+  setTimeout(() => playTone(659, 0.1, 'sine', 0.3), 100);
+  setTimeout(() => playTone(784, 0.2, 'sine', 0.3), 200);
+}
+function soundWrong() {
+  playTone(200, 0.3, 'sawtooth', 0.2);
+  setTimeout(() => playTone(150, 0.3, 'sawtooth', 0.2), 150);
+}
+function soundTick() { playTone(800, 0.05, 'square', 0.15); }
+function soundTimeout() {
+  playTone(400, 0.2, 'triangle', 0.25);
+  setTimeout(() => playTone(300, 0.2, 'triangle', 0.25), 200);
+  setTimeout(() => playTone(200, 0.4, 'triangle', 0.25), 400);
+}
+function soundClick() { playTone(600, 0.05, 'sine', 0.15); }
+function soundFanfare() {
+  playTone(523, 0.15, 'sine', 0.3);
+  setTimeout(() => playTone(659, 0.15, 'sine', 0.3), 150);
+  setTimeout(() => playTone(784, 0.15, 'sine', 0.3), 300);
+  setTimeout(() => playTone(1047, 0.4, 'sine', 0.3), 450);
+}
+
+// ===== 게임 상태 =====
+let gameState = {
+  questions: [],
+  currentIdx: 0,
+  score: 0,
+  correctCount: 0,
+  wrongCount: 0,
+  timeoutCount: 0,
+  timerInterval: null,
+  timeLeft: 30,
+  answered: false
+};
+
+// ===== 셔플 함수 (Fisher-Yates) =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ===== DOM 요소 =====
+const $ = id => document.getElementById(id);
+
+// ===== 게임 시작 =====
+function startGame() {
+  initAudio();
+  soundClick();
+  gameState.questions = shuffle(QUESTIONS);
+  gameState.currentIdx = 0;
+  gameState.score = 0;
+  gameState.correctCount = 0;
+  gameState.wrongCount = 0;
+  gameState.timeoutCount = 0;
+
+  $('startScreen').style.display = 'none';
+  $('resultScreen').style.display = 'none';
+  $('gameScreen').style.display = 'block';
+  $('qTotal').textContent = gameState.questions.length;
+
+  showQuestion();
+}
+
+// ===== 문제 표시 =====
+function showQuestion() {
+  const q = gameState.questions[gameState.currentIdx];
+  gameState.answered = false;
+  gameState.timeLeft = 30;
+
+  $('qNum').textContent = gameState.currentIdx + 1;
+  $('correctCount').textContent = gameState.correctCount;
+  $('score').textContent = gameState.score;
+  $('itemEmoji').textContent = q.emoji;
+  $('itemName').textContent = q.name;
+  $('itemHint').textContent = q.hint;
+  $('feedback').classList.remove('show');
+
+  // 수거함 셔플
+  const binKeys = shuffle(Object.keys(BINS));
+  const grid = $('binsGrid');
+  grid.innerHTML = '';
+  binKeys.forEach(key => {
+    const btn = document.createElement('button');
+    btn.className = 'bin-btn';
+    btn.dataset.bin = key;
+    btn.innerHTML = `<span class="bin-emoji">${BINS[key].emoji}</span><span class="bin-label">${BINS[key].label}</span>`;
+    btn.addEventListener('click', () => handleAnswer(key, btn));
+    grid.appendChild(btn);
+  });
+
+  // 타이머 시작
+  updateTimerUI();
+  if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+  gameState.timerInterval = setInterval(tick, 1000);
+}
+
+function tick() {
+  gameState.timeLeft--;
+  updateTimerUI();
+  if (gameState.timeLeft <= 5 && gameState.timeLeft > 0) {
+    soundTick();
+  }
+  if (gameState.timeLeft <= 0) {
+    handleTimeout();
+  }
+}
+
+function updTimerColors() {
+  const display = $('timerDisplay');
+  const bar = $('timerBar');
+  if (gameState.timeLeft <= 5) {
+    display.classList.add('warning');
+    bar.classList.add('warning');
+  } else {
+    display.classList.remove('warning');
+    bar.classList.remove('warning');
+  }
+}
+
+function updateTimerUI() {
+  $('timerDisplay').textContent = gameState.timeLeft;
+  $('timerBar').style.width = (gameState.timeLeft / 30 * 100) + '%';
+  updTimerColors();
+}
+
+function stopTimer() {
+  if (gameState.timerInterval) {
+    clearInterval(gameState.timerInterval);
+    gameState.timerInterval = null;
+  }
+}
+
+// ===== 정답 처리 =====
+function handleAnswer(selectedBin, btn) {
+  if (gameState.answered) return;
+  gameState.answered = true;
+  stopTimer();
+
+  const q = gameState.questions[gameState.currentIdx];
+  const isCorrect = selectedBin === q.answer;
+
+  // 모든 버튼 비활성화
+  document.querySelectorAll('.bin-btn').forEach(b => b.disabled = true);
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    const bonus = gameState.timeLeft;
+    const earned = 10 + bonus;
+    gameState.score += earned;
+    gameState.correctCount++;
+    soundCorrect();
+    showFeedback('correct', `✅ 정답! +${earned}점 (기본 10 + 시간보너스 ${bonus})`,
+      `${BINS[q.answer].emoji} ${BINS[q.answer].label}이(가) 정답이에요!`, q.tip);
+  } else {
+    btn.classList.add('wrong');
+    // 정답 버튼 표시
+    document.querySelectorAll('.bin-btn').forEach(b => {
+      if (b.dataset.bin === q.answer) b.classList.add('correct');
+    });
+    gameState.wrongCount++;
+    soundWrong();
+    showFeedback('wrong', `❌ 아쉬워요!`,
+      `정답은 ${BINS[q.answer].emoji} ${BINS[q.answer].label}예요.`, q.tip);
+  }
+  $('correctCount').textContent = gameState.correctCount;
+  $('score').textContent = gameState.score;
+}
+
+function handleTimeout() {
+  if (gameState.answered) return;
+  gameState.answered = true;
+  stopTimer();
+  const q = gameState.questions[gameState.currentIdx];
+  document.querySelectorAll('.bin-btn').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.bin === q.answer) b.classList.add('correct');
+  });
+  gameState.timeoutCount++;
+  soundTimeout();
+  showFeedback('timeout', '⏰ 시간 초과!',
+    `정답은 ${BINS[q.answer].emoji} ${BINS[q.answer].label}예요.`, q.tip);
+}
+
+function showFeedback(type, title, text, tip) {
+  const fb = $('feedback');
+  fb.className = 'feedback show ' + type;
+  $('feedbackTitle').textContent = title;
+  $('feedbackText').textContent = text;
+  $('feedbackTip').innerHTML = '💡 <strong>알아두기:</strong> ' + tip;
+}
+
+// ===== 다음 문제 =====
+$('nextBtn').addEventListener('click', () => {
+  soundClick();
+  gameState.currentIdx++;
+  if (gameState.currentIdx >= gameState.questions.length) {
+    showResult();
+  } else {
+    showQuestion();
+  }
+});
+
+// ===== 결과 화면 =====
+function showResult() {
+  $('gameScreen').style.display = 'none';
+  $('resultScreen').style.display = 'block';
+  soundFanfare();
+
+  const total = gameState.questions.length;
+  const correct = gameState.correctCount;
+  const score = gameState.score;
+  const maxScore = total * 40; // 10 + 30 보너스
+
+  $('finalCorrect').textContent = correct;
+  $('finalWrong').textContent = gameState.wrongCount;
+  $('finalTimeout').textContent = gameState.timeoutCount;
+  $('resultScore').textContent = score + '점 / ' + maxScore + '점';
+
+  const rate = correct / total;
+  let emoji, grade, msg;
+  if (rate >= 0.9) {
+    emoji = '🏆'; grade = '분리수거 마스터!';
+    msg = '완벽해요! 당신은 진정한 탄소중립 실천가예요. 가족과 친구들에게도 알려주세요. 한 사람의 올바른 분리배출이 지구를 살립니다! 🌍✨';
+  } else if (rate >= 0.7) {
+    emoji = '🌟'; grade = '분리수거 지킴이';
+    msg = '훌륭해요! 대부분의 품목을 정확히 분리할 줄 아네요. 헷갈렸던 품목들을 다시 한 번 확인하면 마스터가 될 수 있어요! 💪';
+  } else if (rate >= 0.5) {
+    emoji = '🌱'; grade = '분리수거 새싹';
+    msg = '좋은 출발이에요! 분리배출은 ① 비우고 ② 헹구고 ③ 분리하고 ④ 섞지 않기 4원칙을 기억해주세요. 다시 도전해봐요! 🌿';
+  } else {
+    emoji = '💚'; grade = '분리수거 도전자';
+    msg = '괜찮아요! 분리배출은 익숙해지면 어렵지 않아요. 해설을 다시 읽어보고 도전하면 점수가 쑥쑥 오를 거예요. 포기하지 마세요! 🚀';
+  }
+  $('resultEmoji').textContent = emoji;
+  $('resultGrade').textContent = grade;
+  $('resultMessage').textContent = msg;
+}
+
+// ===== 음소거 토글 =====
+$('soundToggle').addEventListener('click', () => {
+  soundOn = !soundOn;
+  $('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) { initAudio(); soundClick(); }
+});
+
+// ===== 시작/재시작 =====
+$('startBtn').addEventListener('click', startGame);
+$('restartBtn').addEventListener('click', startGame);
+</script>
+</body>
+</html>
